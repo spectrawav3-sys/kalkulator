@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Kalkulator</title>
+    <style>
+        body { background-color: #000; color: #fff; font-family: -apple-system, sans-serif; display: flex; justify-content: center; align-items: flex-end; height: 100vh; margin: 0; overflow: hidden; -webkit-user-select: none; }
+        .calc { width: 100%; max-width: 400px; padding: 20px; padding-bottom: 40px; }
+        #display { 
+            font-size: 80px; 
+            font-weight: 300;
+            text-align: right; 
+            padding: 10px; 
+            margin-bottom: 10px; 
+            overflow: hidden; 
+            white-space: nowrap; 
+            transition: font-size 0.1s ease;
+        }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        button { background: #333; border: none; border-radius: 50%; color: white; font-size: 32px; aspect-ratio: 1; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: background 0.2s; }
+        button:active { background-color: #737373; }
+        .orange { background: #ff9f0a; }
+        .orange:active { background-color: #fbc28d; }
+        .gray { background: #a5a5a5; color: black; }
+        .gray:active { background-color: #d9d9d9; }
+        .zero { grid-column: span 2; aspect-ratio: auto; border-radius: 50px; justify-content: flex-start; padding-left: 35px; }
+    </style>
+</head>
+<body>
+    <div class="calc">
+        <div id="display">0</div>
+        <div class="grid">
+            <button class="gray" onclick="reset()">AC</button>
+            <button class="gray">+/-</button>
+            <button class="gray">%</button>
+            <button class="orange" onclick="press('/')">÷</button>
+            <button onclick="press('7')">7</button>
+            <button onclick="press('8')">8</button>
+            <button onclick="press('9')">9</button>
+            <button class="orange" onclick="press('*')">×</button>
+            <button onclick="press('4')">4</button>
+            <button onclick="press('5')">5</button>
+            <button onclick="press('6')">6</button>
+            <button class="orange" onclick="press('-')">−</button>
+            <button onclick="press('1')">1</button>
+            <button onclick="press('2')">2</button>
+            <button onclick="press('3')">3</button>
+            <button class="orange" onclick="activateMagic()">+</button>
+            <button class="zero" onclick="press('0')">0</button>
+            <button onclick="press('.')">,</button>
+            <button class="orange" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = "";
+        let magicString = "";
+        let magicIndex = 0;
+        let magicMode = false;
+
+        function updateDisplay() {
+            const display = document.getElementById('display');
+            let text = currentInput || "0";
+            display.innerText = text.replace(/\*/g, '×').replace(/\//g, '÷');
+            
+            // AUTOMATYCZNE ZMNIEJSZANIE CZCIONKI
+            if (text.length > 6) {
+                display.style.fontSize = "50px";
+            } else if (text.length > 9) {
+                display.style.fontSize = "35px";
+            } else {
+                display.style.fontSize = "80px";
+            }
+        }
+
+        function press(val) {
+            if (magicMode && !isNaN(val)) {
+                if (magicIndex < magicString.length) {
+                    currentInput += magicString[magicIndex];
+                    magicIndex++;
+                }
+            } else {
+                currentInput += val;
+            }
+            updateDisplay();
+        }
+
+        function activateMagic() {
+            try {
+                let currentVal = eval(currentInput);
+                let now = new Date();
+                let target = now.getDate().toString().padStart(2, '0') + 
+                             (now.getMonth() + 1).toString().padStart(2, '0') + 
+                             now.getHours().toString().padStart(2, '0') + 
+                             now.getMinutes().toString().padStart(2, '0');
+                
+                let diff = parseInt(target) - currentVal;
+                magicString = diff.toString();
+                magicMode = true;
+                magicIndex = 0;
+                currentInput += "+";
+                updateDisplay();
+            } catch(e) { reset(); }
+        }
+
+        function calculate() {
+            let now = new Date();
+            let result = now.getDate().toString().padStart(2, '0') + 
+                         (now.getMonth() + 1).toString().padStart(2, '0') + 
+                         now.getHours().toString().padStart(2, '0') + 
+                         now.getMinutes().toString().padStart(2, '0');
+            currentInput = result;
+            updateDisplay();
+            magicMode = false;
+        }
+
+        function reset() {
+            currentInput = "";
+            magicMode = false;
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>
